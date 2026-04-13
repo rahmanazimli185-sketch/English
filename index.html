@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnSpeak - AI English Learning</title>
+    <style>
+        /* ============================================
+           GLOBAL STYLES & RESET
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        /* ============================================
+           CONTAINER & LAYOUT
+           ============================================ */
+        .app-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stat-icon {
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+        }
+
+        /* ============================================
+           WELCOME SCREEN
+           ============================================ */
+        .welcome-content {
+            background: white;
+            padding: 60px 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .welcome-content h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .welcome-content p {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .emoji-large {
+            font-size: 80px;
+            margin-bottom: 30px;
+        }
+
+        /* ============================================
+           BUTTONS
+           ============================================ */
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-disabled:hover {
+            transform: none;
+        }
+
+        /* ============================================
+           TEST SCREEN
+           ============================================ */
+        .test-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .reading-passage {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+            font-weight: 600;
+        }
+
+        .test-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        /* ============================================
+           RESULT SCREEN
+           ============================================ */
+        .result-card {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .level-description {
+            font-size: 18px;
+            color: #666;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+
+        .score-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        /* ============================================
+           DASHBOARD
+           ============================================ */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .daily-goal {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .daily-goal .card-title,
+        .daily-goal .card-subtitle {
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* ============================================
+           LESSON GRID
+           ============================================ */
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .lesson-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .lesson-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+        }
+
+        .lesson-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .lesson-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .lesson-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .lesson-progress {
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* ============================================
+           LESSON CONTENT
+           ============================================ */
+        .lesson-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .back-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .explanation-box {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .explanation-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .example-box {
+            background: #fff9e6;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-style: italic;
+        }
+
+        .vocab-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .vocab-word {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .vocab-meaning {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .vocab-example {
+            font-size: 14px;
+            font-style: italic;
+            color: #888;
+            padding: 10px;
+            background: #f8f9ff;
+            border-radius: 6px;
+        }
+
+        /* ============================================
+           PRACTICE SECTION
+           ============================================ */
+        .practice-question {
+            margin-bottom: 30px;
+        }
+
+        .input-area {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .input-area:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .feedback-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.correct {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .feedback-box.incorrect {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .feedback-box.info {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+        }
+
+        /* ============================================
+           NAVIGATION
+           ============================================ */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            padding: 10px 0;
+            display: none;
+        }
+
+        .bottom-nav.active {
+            display: block;
+        }
+
+        .nav-items {
+            display: flex;
+            justify-content: space-around;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 20px;
+            cursor: pointer;
+            color: #888;
+            transition: all 0.3s ease;
+            border: none;
+            background: none;
+            font-size: 12px;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 15px;
+                padding-bottom: 80px;
+            }
+
+            .welcome-content {
+                padding: 40px 25px;
+            }
+
+            .welcome-content h1 {
+                font-size: 32px;
+            }
+
+            .test-container,
+            .lesson-content {
+                padding: 25px 20px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .lesson-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .user-stats {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* ============================================
+           ANIMATIONS & EFFECTS
+           ============================================ */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 100px;
+            animation: celebrate 1s ease-out;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes celebrate {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        /* ============================================
+           PROFILE SECTION
+           ============================================ */
+        .profile-section {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 20px;
+            color: white;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .achievement {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .achievement.unlocked {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+        }
+
+        .achievement-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .achievement-name {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- ============================================
+             HEADER (shown after test completion)
+             ============================================ -->
+        <div class="header" id="appHeader" style="display: none;">
+            <div class="logo">🎓 LearnSpeak</div>
+            <div class="user-stats">
+                <div class="stat-item">
+                    <div class="stat-icon">🔥</div>
+                    <span id="streakDisplay">0</span>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">⭐</div>
+                    <span id="xpDisplay">0</span>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">📊</div>
+                    <span id="levelDisplay">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+             SCREEN 1: WELCOME
+             ============================================ -->
+        <div class="screen active" id="welcomeScreen">
+            <div class="welcome-content">
+                <div class="emoji-large">🌍</div>
+                <h1>Welcome to LearnSpeak!</h1>
+                <p>Your personalized AI-powered English learning journey starts here. Let's discover your current level and create a custom learning plan just for you.</p>
+                <button class="btn btn-primary" onclick="startLevelTest()">Start Level Test</button>
+            </div>
+        </div>
+
+        <!-- ============================================
+             SCREEN 2: LEVEL TEST
+             ============================================ -->
+        <div class="screen" id="testScreen">
+            <div class="test-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="testProgress" style="width: 0%"></div>
+                </div>
+                
+                <div id="testQuestions"></div>
+                
+                <div class="test-controls">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()" style="display: none;">Previous</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+             SCREEN 3: TEST RESULTS
+             ============================================ -->
+        <div class="screen" id="resultScreen">
+            <div class="result-card">
+                <h2>🎉 Test Complete!</h2>
+                <div class="score-display" id="scoreDisplay"></div>
+                <div class="level-badge" id="levelBadge"></div>
+                <div class="level-description" id="levelDesc"></div>
+                <button class="btn btn-primary" onclick="goToDashboard()" style="margin-top: 30px;">Start Learning</button>
+            </div>
+        </div>
+
+        <!-- ============================================
+             SCREEN 4: DASHBOARD
+             ============================================ -->
+        <div class="screen" id="dashboardScreen">
+            <div class="dashboard-grid">
+                <div class="dashboard-card daily-goal">
+                    <div class="card-title">Daily Goal</div>
+                    <div class="card-value" id="dailyMinutes">0/10</div>
+                    <div class="card-subtitle">minutes today</div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="card-title">Current Streak</div>
+                    <div class="card-value">🔥 <span id="streakDays">0</span></div>
+                    <div class="card-subtitle">days in a row</div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="card-title">Total XP</div>
+                    <div class="card-value">⭐ <span id="totalXP">0</span></div>
+                    <div class="card-subtitle">experience points</div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="card-title">Your Level</div>
+                    <div class="card-value" id="currentLevel">-</div>
+                    <div class="card-subtitle">English proficiency</div>
+                </div>
+            </div>
+
+            <h2 style="margin: 30px 0 20px;">📚 Today's Lessons</h2>
+            <div class="lesson-grid">
+                <div class="lesson-card" onclick="openLesson('grammar')">
+                    <div class="lesson-icon">📝</div>
+                    <div class="lesson-title">Grammar</div>
+                    <div class="lesson-desc">Master essential grammar rules</div>
+                    <div class="lesson-progress">Start Learning →</div>
+                </div>
+
+                <div class="lesson-card" onclick="openLesson('vocabulary')">
+                    <div class="lesson-icon">📖</div>
+                    <div class="lesson-title">Vocabulary</div>
+                    <div class="lesson-desc">Expand your word knowledge</div>
+                    <div class="lesson-progress">Start Learning →</div>
+                </div>
+
+                <div class="lesson-card" onclick="openLesson('reading')">
+                    <div class="lesson-icon">📰</div>
+                    <div class="lesson-title">Reading</div>
+                    <div class="lesson-desc">Improve comprehension skills</div>
+                    <div class="lesson-progress">Start Learning →</div>
+                </div>
+
+                <div class="lesson-card" onclick="openLesson('listening')">
+                    <div class="lesson-icon">🎧</div>
+                    <div class="lesson-title">Listening</div>
+                    <div class="lesson-desc">Practice understanding spoken English</div>
+                    <div class="lesson-progress">Start Learning →</div>
+                </div>
+
+                <div class="lesson-card" onclick="openLesson('writing')">
+                    <div class="lesson-icon">✍️</div>
+                    <div class="lesson-title">Writing</div>
+                    <div class="lesson-desc">Improve your writing skills</div>
+                    <div class="lesson-progress">Start Learning →</div>
+                </div>
+
+                <div class="lesson-card" onclick="openLesson('speaking')">
+                    <div class="lesson-icon">🗣️</div>
+                    <div class="lesson-title">Speaking</div>
+                    <div class="lesson-desc">Practice speaking confidently</div>
+                    <div class="lesson-progress">Start Learning →</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+             SCREEN 5: LESSON CONTENT
+             ============================================ -->
+        <div class="screen" id="lessonScreen">
+            <div class="lesson-content" id="lessonContent">
+                <!-- Lesson content will be dynamically loaded here -->
+            </div>
+        </div>
+
+        <!-- ============================================
+             SCREEN 6: PRACTICE
+             ============================================ -->
+        <div class="screen" id="practiceScreen">
+            <div class="lesson-content">
+                <div class="lesson-header">
+                    <button class="back-btn" onclick="showScreen('dashboardScreen')">←</button>
+                    <h2>💪 Daily Practice</h2>
+                </div>
+                <div id="practiceContent"></div>
+            </div>
+        </div>
+
+        <!-- ============================================
+             SCREEN 7: PROFILE
+             ============================================ -->
+        <div class="screen" id="profileScreen">
+            <div class="profile-section">
+                <div class="profile-header">
+                    <div class="profile-avatar">👤</div>
+                    <h2>Your Profile</h2>
+                    <p style="color: #666;">Keep learning every day!</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-title">Study Time</div>
+                        <div class="card-value" id="totalStudyTime">0</div>
+                        <div class="card-subtitle">total minutes</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-title">Lessons Completed</div>
+                        <div class="card-value" id="lessonsCompleted">0</div>
+                        <div class="card-subtitle">total lessons</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-title">Best Streak</div>
+                        <div class="card-value">🏆 <span id="bestStreak">0</span></div>
+                        <div class="card-subtitle">days</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-title">Accuracy</div>
+                        <div class="card-value" id="accuracy">0%</div>
+                        <div class="card-subtitle">correct answers</div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 30px 0 20px;">🏆 Achievements</h3>
+                <div class="achievements-grid" id="achievementsGrid"></div>
+            </div>
+        </div>
+
+        <!-- ============================================
+             BOTTOM NAVIGATION
+             ============================================ -->
+        <div class="bottom-nav" id="bottomNav">
+            <div class="nav-items">
+                <button class="nav-item active" onclick="navigateTo('dashboardScreen', this)">
+                    <div class="nav-icon">🏠</div>
+                    <div>Home</div>
+                </button>
+                <button class="nav-item" onclick="navigateTo('lessonScreen', this); loadLessonsOverview()">
+                    <div class="nav-icon">📚</div>
+                    <div>Lessons</div>
+                </button>
+                <button class="nav-item" onclick="navigateTo('practiceScreen', this); loadPractice()">
+                    <div class="nav-icon">💪</div>
+                    <div>Practice</div>
+                </button>
+                <button class="nav-item" onclick="navigateTo('profileScreen', this); updateProfile()">
+                    <div class="nav-icon">👤</div>
+                    <div>Profile</div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // GLOBAL STATE MANAGEMENT
+        // ============================================
+        let appState = {
+            currentQuestion: 0,
+            answers: [],
+            score: 0,
+            level: '',
+            xp: 0,
+            streak: 0,
+            dailyMinutes: 0,
+            totalStudyTime: 0,
+            lessonsCompleted: 0,
+            lastStudyDate: null,
+            questionBank: [],
+            achievements: [],
+            correctAnswers: 0,
+            totalAnswers: 0
+        };
+
+        // ============================================
+        // TEST QUESTIONS DATABASE
+        // ============================================
+        const testQuestions = [
+            // Grammar Questions (A1-A2)
+            {
+                type: 'grammar',
+                level: 'A1',
+                question: 'Choose the correct form: "She ___ a teacher."',
+                options: ['is', 'are', 'am', 'be'],
+                correct: 0,
+                points: 10
+            },
+            {
+                type: 'grammar',
+                level: 'A2',
+                question: 'Complete the sentence: "I ___ to London last year."',
+                options: ['go', 'went', 'gone', 'going'],
+                correct: 1,
+                points: 15
+            },
+            {
+                type: 'grammar',
+                level: 'B1',
+                question: 'Choose the correct form: "If I ___ rich, I would travel the world."',
+                options: ['am', 'was', 'were', 'be'],
+                correct: 2,
+                points: 20
+            },
+            
+            // Vocabulary Questions
+            {
+                type: 'vocabulary',
+                level: 'A1',
+                question: 'What does "happy" mean?',
+                options: ['Sad', 'Feeling good and pleased', 'Angry', 'Tired'],
+                correct: 1,
+                points: 10
+            },
+            {
+                type: 'vocabulary',
+                level: 'A2',
+                question: 'Choose the synonym for "intelligent":',
+                options: ['Stupid', 'Smart', 'Lazy', 'Slow'],
+                correct: 1,
+                points: 15
+            },
+            {
+                type: 'vocabulary',
+                level: 'B1',
+                question: 'What does "accomplish" mean?',
+                options: ['To fail', 'To try', 'To successfully complete', 'To begin'],
+                correct: 2,
+                points: 20
+            },
+            
+            // Reading Comprehension
+            {
+                type: 'reading',
+                level: 'A2',
+                passage: 'Sarah loves reading books. Every evening, she reads for one hour before sleeping. Her favorite books are mystery novels. She has a big collection of books in her room.',
+                question: 'When does Sarah read?',
+                options: ['In the morning', 'In the afternoon', 'In the evening', 'At lunchtime'],
+                correct: 2,
+                points: 15
+            },
+            {
+                type: 'reading',
+                level: 'B1',
+                passage: 'Climate change is one of the most serious challenges facing humanity. Scientists agree that global temperatures are rising due to human activities, particularly the burning of fossil fuels. This increase in temperature is causing ice caps to melt and sea levels to rise.',
+                question: 'According to the passage, what is the main cause of rising global temperatures?',
+                options: ['Natural weather patterns', 'Human activities', 'Solar radiation', 'Ocean currents'],
+                correct: 1,
+                points: 20
+            },
+            
+            // Additional Grammar
+            {
+                type: 'grammar',
+                level: 'A1',
+                question: 'Choose the correct article: "I have ___ apple."',
+                options: ['a', 'an', 'the', 'no article'],
+                correct: 1,
+                points: 10
+            },
+            {
+                type: 'grammar',
+                level: 'B2',
+                question: 'Complete: "The project ___ by next Friday."',
+                options: ['will complete', 'will be completed', 'completes', 'completing'],
+                correct: 1,
+                points: 25
+            }
+        ];
+
+        // ============================================
+        // LESSON CONTENT DATABASE
+        // ============================================
+        const lessonContent = {
+            grammar: {
+                title: '📝 Grammar Lesson',
+                icon: '📝',
+                sections: [
+                    {
+                        title: 'Present Simple Tense',
+                        explanation: 'We use the present simple to talk about habits, routines, and general facts.',
+                        examples: [
+                            'I study English every day.',
+                            'She works in a hospital.',
+                            'The sun rises in the east.'
+                        ],
+                        practice: [
+                            {
+                                question: 'Complete: "He ___ (play) football on Sundays."',
+                                options: ['play', 'plays', 'playing', 'played'],
+                                correct: 1
+                            },
+                            {
+                                question: 'Complete: "They ___ (not/like) coffee."',
+                                options: ['not like', 'doesn\'t like', 'don\'t like', 'aren\'t like'],
+                                correct: 2
+                            },
+                            {
+                                question: 'Complete: "___ you speak Spanish?"',
+                                options: ['Does', 'Do', 'Are', 'Is'],
+                                correct: 1
+                            }
+                        ]
+                    }
+                ]
+            },
+            vocabulary: {
+                title: '📖 Vocabulary Builder',
+                icon: '📖',
+                words: [
+                    {
+                        word: 'Accomplish',
+                        meaning: 'To successfully complete or achieve something',
+                        example: 'She accomplished all her goals this year.'
+                    },
+                    {
+                        word: 'Brave',
+                        meaning: 'Having or showing courage',
+                        example: 'The brave firefighter saved the child.'
+                    },
+                    {
+                        word: 'Curious',
+                        meaning: 'Eager to learn or know something',
+                        example: 'Children are naturally curious about the world.'
+                    },
+                    {
+                        word: 'Determine',
+                        meaning: 'To decide or settle something',
+                        example: 'We need to determine the best course of action.'
+                    },
+                    {
+                        word: 'Efficient',
+                        meaning: 'Working in a well-organized and productive way',
+                        example: 'This is a very efficient method of learning.'
+                    }
+                ],
+                practice: [
+                    {
+                        question: 'Choose the word that means "to successfully complete":',
+                        options: ['Fail', 'Accomplish', 'Try', 'Begin'],
+                        correct: 1
+                    },
+                    {
+                        question: 'Which word means "eager to learn"?',
+                        options: ['Brave', 'Efficient', 'Curious', 'Determine'],
+                        correct: 2
+                    }
+                ]
+            },
+            reading: {
+                title: '📰 Reading Comprehension',
+                icon: '📰',
+                passages: [
+                    {
+                        title: 'The Benefits of Learning Languages',
+                        text: 'Learning a new language opens doors to new opportunities. It improves your memory, enhances your creativity, and helps you understand different cultures. Studies show that bilingual people have better problem-solving skills. Additionally, knowing another language can improve your career prospects and make traveling more enjoyable. The best time to start learning is now!',
+                        questions: [
+                            {
+                                question: 'According to the text, what does learning languages improve?',
+                                options: ['Only memory', 'Memory and creativity', 'Nothing', 'Just speaking skills'],
+                                correct: 1
+                            },
+                            {
+                                question: 'What benefit is mentioned about bilingual people?',
+                                options: ['They travel more', 'Better problem-solving skills', 'They are richer', 'They sleep better'],
+                                correct: 1
+                            },
+                            {
+                                question: 'When is the best time to start learning?',
+                                options: ['Tomorrow', 'Next year', 'Now', 'When you are old'],
+                                correct: 2
+                            }
+                        ]
+                    }
+                ]
+            },
+            listening: {
+                title: '🎧 Listening Practice',
+                icon: '🎧',
+                exercises: [
+                    {
+                        title: 'Daily Conversation',
+                        audioText: '[Audio simulation] "Hi Sarah, how are you today? I heard you got a new job! Congratulations! When do you start? I\'m so happy for you. We should celebrate this weekend."',
+                        questions: [
+                            {
+                                question: 'What good news does Sarah have?',
+                                options: ['She bought a car', 'She got a new job', 'She moved house', 'She got married'],
+                                correct: 1
+                            },
+                            {
+                                question: 'What does the speaker suggest?',
+                                options: ['Going to work', 'Celebrating this weekend', 'Starting tomorrow', 'Buying something'],
+                                correct: 1
+                            }
+                        ]
+                    }
+                ]
+            },
+            writing: {
+                title: '✍️ Writing Practice',
+                icon: '✍️',
+                prompts: [
+                    {
+                        prompt: 'Write a sentence describing your daily routine using the present simple tense.',
+                        hints: ['Use present simple (I wake up, I eat, etc.)', 'Include time expressions (every day, usually, etc.)', 'Keep it simple and clear']
+                    },
+                    {
+                        prompt: 'Write about your last weekend. What did you do?',
+                        hints: ['Use past simple tense', 'Include activities', 'Describe your feelings']
+                    }
+                ]
+            },
+            speaking: {
+                title: '🗣️ Speaking Practice',
+                icon: '🗣️',
+                exercises: [
+                    {
+                        question: 'Introduce yourself (write what you would say)',
+                        hints: ['Include: name, age, where you\'re from', 'Talk about your hobbies', 'Mention what you do (work/study)']
+                    },
+                    {
+                        question: 'Describe your favorite place',
+                        hints: ['Where is it?', 'Why do you like it?', 'When do you go there?']
+                    }
+                ]
+            }
+        };
+
+        // ============================================
+        // ACHIEVEMENTS SYSTEM
+        // ============================================
+        const achievements = [
+            { id: 'first_lesson', name: 'First Steps', icon: '🎯', requirement: 1, type: 'lessons' },
+            { id: 'five_lessons', name: 'Dedicated', icon: '📚', requirement: 5, type: 'lessons' },
+            { id: 'streak_3', name: '3 Day Streak', icon: '🔥', requirement: 3, type: 'streak' },
+            { id: 'streak_7', name: 'Week Warrior', icon: '⚡', requirement: 7, type: 'streak' },
+            { id: 'xp_100', name: 'Century Club', icon: '💯', requirement: 100, type: 'xp' },
+            { id: 'xp_500', name: 'Power Learner', icon: '🌟', requirement: 500, type: 'xp' }
+        ];
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        window.onload = function() {
+            loadAppState();
+            checkDailyStreak();
+        };
+
+        function loadAppState() {
+            const saved = localStorage.getItem('learnSpeakState');
+            if (saved) {
+                appState = { ...appState, ...JSON.parse(saved) };
+                updateAllDisplays();
+            }
+        }
+
+        function saveAppState() {
+            localStorage.setItem('learnSpeakState', JSON.stringify(appState));
+        }
+
+        // ============================================
+        // SCREEN NAVIGATION
+        // ============================================
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            // Show header and nav for main app screens
+            const mainScreens = ['dashboardScreen', 'lessonScreen', 'practiceScreen', 'profileScreen'];
+            if (mainScreens.includes(screenId)) {
+                document.getElementById('appHeader').style.display = 'flex';
+                document.getElementById('bottomNav').classList.add('active');
+            }
+        }
+
+        function navigateTo(screenId, navItem) {
+            showScreen(screenId);
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if (navItem) navItem.classList.add('active');
+        }
+
+        // ============================================
+        // LEVEL TEST FUNCTIONS
+        // ============================================
+        function startLevelTest() {
+            appState.currentQuestion = 0;
+            appState.answers = [];
+            appState.score = 0;
+            showScreen('testScreen');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const question = testQuestions[appState.currentQuestion];
+            const container = document.getElementById('testQuestions');
+            
+            let html = '<div class="question-card">';
+            html += `<h3>Question ${appState.currentQuestion + 1} of ${testQuestions.length}</h3>`;
+            
+            if (question.passage) {
+                html += `<div class="reading-passage">${question.passage}</div>`;
+            }
+            
+            html += `<div class="question-text">${question.question}</div>`;
+            html += '<div class="options">';
+            
+            question.options.forEach((option, index) => {
+                const selected = appState.answers[appState.currentQuestion] === index ? 'selected' : '';
+                html += `<div class="option ${selected}" onclick="selectAnswer(${index})">${option}</div>`;
+            });
+            
+            html += '</div></div>';
+            container.innerHTML = html;
+            
+            updateTestProgress();
+            updateTestButtons();
+        }
+
+        function selectAnswer(index) {
+            appState.answers[appState.currentQuestion] = index;
+            renderQuestion();
+        }
+
+        function updateTestProgress() {
+            const progress = ((appState.currentQuestion + 1) / testQuestions.length) * 100;
+            document.getElementById('testProgress').style.width = progress + '%';
+        }
+
+        function updateTestButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.style.display = appState.currentQuestion > 0 ? 'block' : 'none';
+            
+            const hasAnswer = appState.answers[appState.currentQuestion] !== undefined;
+            nextBtn.disabled = !hasAnswer;
+            nextBtn.className = hasAnswer ? 'btn btn-primary' : 'btn btn-disabled';
+            
+            if (appState.currentQuestion === testQuestions.length - 1) {
+                nextBtn.textContent = 'Finish Test';
+            } else {
+                nextBtn.textContent = 'Next';
+            }
+        }
+
+        function nextQuestion() {
+            if (appState.answers[appState.currentQuestion] === undefined) return;
+            
+            if (appState.currentQuestion < testQuestions.length - 1) {
+                appState.currentQuestion++;
+                renderQuestion();
+            } else {
+                calculateResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (appState.currentQuestion > 0) {
+                appState.currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function calculateResults() {
+            appState.score = 0;
+            appState.answers.forEach((answer, index) => {
+                if (answer === testQuestions[index].correct) {
+                    appState.score += testQuestions[index].points;
+                }
+            });
+            
+            // Determine level based on score
+            if (appState.score < 80) {
+                appState.level = 'A1';
+            } else if (appState.score < 140) {
+                appState.level = 'A2';
+            } else if (appState.score < 180) {
+                appState.level = 'B1';
+            } else {
+                appState.level = 'B2';
+            }
+            
+            showResults();
+        }
+
+        function showResults() {
+            const levelDescriptions = {
+                'A1': 'Beginner - You can understand and use familiar everyday expressions and very basic phrases.',
+                'A2': 'Elementary - You can communicate in simple and routine tasks requiring basic information.',
+                'B1': 'Intermediate - You can deal with most situations likely to arise whilst traveling and describe experiences and events.',
+                'B2': 'Upper Intermediate - You can interact with a degree of fluency and understand the main ideas of complex text.'
+            };
+            
+            document.getElementById('scoreDisplay').textContent = appState.score + ' points';
+            document.getElementById('levelBadge').textContent = appState.level;
+            document.getElementById('levelDesc').textContent = levelDescriptions[appState.level];
+            
+            showScreen('resultScreen');
+            showCelebration();
+        }
+
+        function showCelebration() {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = '🎉';
+            document.body.appendChild(celebration);
+            setTimeout(() => celebration.remove(), 1000);
+        }
+
+        // ============================================
+        // DASHBOARD FUNCTIONS
+        // ============================================
+        function goToDashboard() {
+            appState.xp = appState.score;
+            appState.streak = 1;
+            appState.lastStudyDate = new Date().toDateString();
+            saveAppState();
+            updateAllDisplays();
+            showScreen('dashboardScreen');
+            document.getElementById('appHeader').style.display = 'flex';
+            document.getElementById('bottomNav').classList.add('active');
+        }
+
+        function updateAllDisplays() {
+            document.getElementById('streakDisplay').textContent = appState.streak;
+            document.getElementById('xpDisplay').textContent = appState.xp;
+            document.getElementById('levelDisplay').textContent = appState.level;
+            document.getElementById('currentLevel').textContent = appState.level;
+            document.getElementById('streakDays').textContent = appState.streak;
+            document.getElementById('totalXP').textContent = appState.xp;
+            document.getElementById('dailyMinutes').textContent = appState.dailyMinutes + '/10';
+        }
+
+        function checkDailyStreak() {
+            const today = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+            
+            if (appState.lastStudyDate === yesterday) {
+                // Continue streak (will be updated when they study today)
+            } else if (appState.lastStudyDate !== today) {
+                // Streak broken
+                if (appState.lastStudyDate) {
+                    appState.streak = 0;
+                }
+            }
+        }
+
+        // ============================================
+        // LESSON FUNCTIONS
+        // ============================================
+        function openLesson(lessonType) {
+            showScreen('lessonScreen');
+            loadLesson(lessonType);
+            addStudyTime(5); // Add 5 minutes for starting a lesson
+        }
+
+        function loadLesson(type) {
+            const lesson = lessonContent[type];
+            let html = '<div class="lesson-header">';
+            html += '<button class="back-btn" onclick="showScreen(\'dashboardScreen\')">←</button>';
+            html += `<h2>${lesson.title}</h2></div>`;
+            
+            if (type === 'grammar') {
+                html += renderGrammarLesson(lesson);
+            } else if (type === 'vocabulary') {
+                html += renderVocabularyLesson(lesson);
+            } else if (type === 'reading') {
+                html += renderReadingLesson(lesson);
+            } else if (type === 'listening') {
+                html += renderListeningLesson(lesson);
+            } else if (type === 'writing') {
+                html += renderWritingLesson(lesson);
+            } else if (type === 'speaking') {
+                html += renderSpeakingLesson(lesson);
+            }
+            
+            document.getElementById('lessonContent').innerHTML = html;
+        }
+
+        function renderGrammarLesson(lesson) {
+            let html = '';
+            lesson.sections.forEach(section => {
+                html += `<div class="explanation-box">`;
+                html += `<h3>${section.title}</h3>`;
+                html += `<p>${section.explanation}</p>`;
+                html += '<h4 style="margin-top: 15px;">Examples:</h4>';
+                section.examples.forEach(ex => {
+                    html += `<div class="example-box">📌 ${ex}</div>`;
+                });
+                html += '</div>';
+                
+                html += '<h3 style="margin: 20px 0;">Practice Questions</h3>';
+                section.practice.forEach((q, index) => {
+                    html += `<div class="practice-question">`;
+                    html += `<p style="font-weight: 600; margin-bottom: 15px;">${index + 1}. ${q.question}</p>`;
+                    html += '<div class="options">';
+                    q.options.forEach((opt, i) => {
+                        html += `<div class="option" onclick="checkGrammarAnswer(${index}, ${i}, ${q.correct}, this)">${opt}</div>`;
+                    });
+                    html += '</div>';
+                    html += `<div class="feedback-box" id="feedback-${index}"></div>`;
+                    html += '</div>';
+                });
+            });
+            
+            return html;
+        }
+
+        function checkGrammarAnswer(questionIndex, selectedIndex, correctIndex, element) {
+            const feedback = document.getElementById(`feedback-${questionIndex}`);
+            const options = element.parentElement.querySelectorAll('.option');
+            
+            // Remove previous selections
+            options.forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            if (selectedIndex === correctIndex) {
+                feedback.className = 'feedback-box correct show';
+                feedback.textContent = '✓ Correct! Well done!';
+                addXP(10);
+                appState.correctAnswers++;
+            } else {
+                feedback.className = 'feedback-box incorrect show';
+                feedback.textContent = `✗ Not quite. The correct answer is: "${document.querySelectorAll('.option')[correctIndex].textContent}"`;
+            }
+            appState.totalAnswers++;
+            saveAppState();
+        }
+
+        function renderVocabularyLesson(lesson) {
+            let html = '<h3 style="margin-bottom: 20px;">📚 New Words</h3>';
+            
+            lesson.words.forEach(word => {
+                html += '<div class="vocab-card">';
+                html += `<div class="vocab-word">${word.word}</div>`;
+                html += `<div class="vocab-meaning">${word.meaning}</div>`;
+                html += `<div class="vocab-example">"${word.example}"</div>`;
+                html += '</div>';
+            });
+            
+            html += '<h3 style="margin: 30px 0 20px;">🎯 Practice Quiz</h3>';
+            lesson.practice.forEach((q, index) => {
+                html += `<div class="practice-question">`;
+                html += `<p style="font-weight: 600; margin-bottom: 15px;">${q.question}</p>`;
+                html += '<div class="options">';
+                q.options.forEach((opt, i) => {
+                    html += `<div class="option" onclick="checkGrammarAnswer(${index}, ${i}, ${q.correct}, this)">${opt}</div>`;
+                });
+                html += '</div>';
+                html += `<div class="feedback-box" id="feedback-${index}"></div>`;
+                html += '</div>';
+            });
+            
+            return html;
+        }
+
+        function renderReadingLesson(lesson) {
+            let html = '';
+            lesson.passages.forEach((passage, pIndex) => {
+                html += `<div class="explanation-box">`;
+                html += `<h3>${passage.title}</h3>`;
+                html += `<div class="reading-passage">${passage.text}</div>`;
+                html += '</div>';
+                
+                html += '<h3 style="margin: 20px 0;">Comprehension Questions</h3>';
+                passage.questions.forEach((q, qIndex) => {
+                    html += `<div class="practice-question">`;
+                    html += `<p style="font-weight: 600; margin-bottom: 15px;">${qIndex + 1}. ${q.question}</p>`;
+                    html += '<div class="options">';
+                    q.options.forEach((opt, i) => {
+                        html += `<div class="option" onclick="checkGrammarAnswer(${qIndex}, ${i}, ${q.correct}, this)">${opt}</div>`;
+                    });
+                    html += '</div>';
+                    html += `<div class="feedback-box" id="feedback-${qIndex}"></div>`;
+                    html += '</div>';
+                });
+            });
+            
+            return html;
+        }
+
+        function renderListeningLesson(lesson) {
+            let html = '';
+            lesson.exercises.forEach((ex, exIndex) => {
+                html += `<div class="explanation-box">`;
+                html += `<h3>🎧 ${ex.title}</h3>`;
+                html += `<p style="font-style: italic; color: #666; margin: 15px 0;">${ex.audioText}</p>`;
+                html += '<p style="font-size: 12px; color: #999;">💡 Listen carefully to the conversation above</p>';
+                html += '</div>';
+                
+                html += '<h3 style="margin: 20px 0;">Questions</h3>';
+                ex.questions.forEach((q, qIndex) => {
+                    html += `<div class="practice-question">`;
+                    html += `<p style="font-weight: 600; margin-bottom: 15px;">${qIndex + 1}. ${q.question}</p>`;
+                    html += '<div class="options">';
+                    q.options.forEach((opt, i) => {
+                        html += `<div class="option" onclick="checkGrammarAnswer(${qIndex}, ${i}, ${q.correct}, this)">${opt}</div>`;
+                    });
+                    html += '</div>';
+                    html += `<div class="feedback-box" id="feedback-${qIndex}"></div>`;
+                    html += '</div>';
+                });
+            });
+            
+            return html;
+        }
+
+        function renderWritingLesson(lesson) {
+            let html = '<h3 style="margin-bottom: 20px;">✍️ Writing Exercises</h3>';
+            
+            lesson.prompts.forEach((prompt, index) => {
+                html += `<div class="practice-question">`;
+                html += `<p style="font-weight: 600; margin-bottom: 10px;">Prompt ${index + 1}:</p>`;
+                html += `<div class="explanation-box">${prompt.prompt}</div>`;
+                html += '<p style="font-size: 14px; color: #666; margin: 10px 0;">💡 Hints:</p>';
+                html += '<ul style="margin-left: 20px; color: #666;">';
+                prompt.hints.forEach(hint => {
+                    html += `<li>${hint}</li>`;
+                });
+                html += '</ul>';
+                html += `<textarea class="input-area" id="writing-${index}" placeholder="Write your answer here..."></textarea>`;
+                html += `<button class="btn btn-primary" onclick="checkWriting(${index})" style="margin-top: 10px;">Get Feedback</button>`;
+                html += `<div class="feedback-box" id="writing-feedback-${index}"></div>`;
+                html += '</div>';
+            });
+            
+            return html;
+        }
+
+        function checkWriting(index) {
+            const text = document.getElementById(`writing-${index}`).value.trim();
+            const feedback = document.getElementById(`writing-feedback-${index}`);
+            
+            if (!text) {
+                feedback.className = 'feedback-box info show';
+                feedback.textContent = 'Please write something first!';
+                return;
+            }
+            
+            // Simple AI simulation - check for basic criteria
+            const hasCapital = /^[A-Z]/.test(text);
+            const hasPeriod = text.endsWith('.') || text.endsWith('!') || text.endsWith('?');
+            const wordCount = text.split(/\s+/).length;
+            
+            let feedbackText = '📝 Feedback:\n\n';
+            let improvements = [];
+            
+            if (!hasCapital) {
+                improvements.push('• Start your sentence with a capital letter');
+            }
+            if (!hasPeriod) {
+                improvements.push('• End your sentence with proper punctuation (. ! ?)');
+            }
+            if (wordCount < 5) {
+                improvements.push('• Try to write a longer, more detailed sentence');
+            }
+            
+            if (improvements.length === 0) {
+                feedback.className = 'feedback-box correct show';
+                feedbackText += '✓ Great job! Your sentence is well-structured.\n\nSuggestion: Try adding more details to make it even better!';
+                addXP(15);
+            } else {
+                feedback.className = 'feedback-box info show';
+                feedbackText += 'Good effort! Here are some tips:\n\n' + improvements.join('\n');
+            }
+            
+            feedback.textContent = feedbackText;
+            appState.totalAnswers++;
+            saveAppState();
+        }
+
+        function renderSpeakingLesson(lesson) {
+            let html = '<h3 style="margin-bottom: 20px;">🗣️ Speaking Practice</h3>';
+            html += '<p style="color: #666; margin-bottom: 20px;">Practice speaking by writing what you would say out loud!</p>';
+            
+            lesson.exercises.forEach((ex, index) => {
+                html += `<div class="practice-question">`;
+                html += `<p style="font-weight: 600; margin-bottom: 10px;">Question ${index + 1}:</p>`;
+                html += `<div class="explanation-box">${ex.question}</div>`;
+                html += '<p style="font-size: 14px; color: #666; margin: 10px 0;">💡 Tips:</p>';
+                html += '<ul style="margin-left: 20px; color: #666;">';
+                ex.hints.forEach(hint => {
+                    html += `<li>${hint}</li>`;
+                });
+                html += '</ul>';
+                html += `<textarea class="input-area" id="speaking-${index}" placeholder="Write what you would say..."></textarea>`;
+                html += `<button class="btn btn-primary" onclick="checkSpeaking(${index})" style="margin-top: 10px;">Get Feedback</button>`;
+                html += `<div class="feedback-box" id="speaking-feedback-${index}"></div>`;
+                html += '</div>';
+            });
+            
+            return html;
+        }
+
+        function checkSpeaking(index) {
+            const text = document.getElementById(`speaking-${index}`).value.trim();
+            const feedback = document.getElementById(`speaking-feedback-${index}`);
+            
+            if (!text) {
+                feedback.className = 'feedback-box info show';
+                feedback.textContent = 'Please write your response first!';
+                return;
+            }
+            
+            const wordCount = text.split(/\s+/).length;
+            const hasFirstPerson = /\b(I|my|me)\b/i.test(text);
+            
+            let feedbackText = '🎤 Speaking Feedback:\n\n';
+            
+            if (wordCount >= 15 && hasFirstPerson) {
+                feedback.className = 'feedback-box correct show';
+                feedbackText += '✓ Excellent! You provided a detailed response with personal information.\n\n';
+                feedbackText += '💡 Next step: Try to expand on your ideas even more and use varied vocabulary!';
+                addXP(15);
+                appState.correctAnswers++;
+            } else if (wordCount >= 10) {
+                feedback.className = 'feedback-box info show';
+                feedbackText += '👍 Good effort!\n\n';
+                if (!hasFirstPerson) {
+                    feedbackText += '• Try to make it more personal by talking about yourself\n';
+                }
+                feedbackText += '• Consider adding more details to your response';
+            } else {
+                feedback.className = 'feedback-box info show';
+                feedbackText += '📌 Tips to improve:\n\n';
+                feedbackText += '• Write at least 2-3 sentences\n';
+                feedbackText += '• Include more details about yourself\n';
+                feedbackText += '• Use descriptive words';
+            }
+            
+            feedback.textContent = feedbackText;
+            appState.totalAnswers++;
+            saveAppState();
+        }
+
+        function loadLessonsOverview() {
+            const html = `
+                <div class="lesson-header">
+                    <h2>📚 All Lessons</h2>
+                </div>
+                <div class="lesson-grid">
+                    <div class="lesson-card" onclick="openLesson('grammar')">
+                        <div class="lesson-icon">📝</div>
+                        <div class="lesson-title">Grammar</div>
+                        <div class="lesson-desc">Master essential grammar rules</div>
+                        <div class="lesson-progress">Start Learning →</div>
+                    </div>
+                    <div class="lesson-card" onclick="openLesson('vocabulary')">
+                        <div class="lesson-icon">📖</div>
+                        <div class="lesson-title">Vocabulary</div>
+                        <div class="lesson-desc">Expand your word knowledge</div>
+                        <div class="lesson-progress">Start Learning →</div>
+                    </div>
+                    <div class="lesson-card" onclick="openLesson('reading')">
+                        <div class="lesson-icon">📰</div>
+                        <div class="lesson-title">Reading</div>
+                        <div class="lesson-desc">Improve comprehension skills</div>
+                        <div class="lesson-progress">Start Learning →</div>
+                    </div>
+                    <div class="lesson-card" onclick="openLesson('listening')">
+                        <div class="lesson-icon">🎧</div>
+                        <div class="lesson-title">Listening</div>
+                        <div class="lesson-desc">Practice understanding spoken English</div>
+                        <div class="lesson-progress">Start Learning →</div>
+                    </div>
+                    <div class="lesson-card" onclick="openLesson('writing')">
+                        <div class="lesson-icon">✍️</div>
+                        <div class="lesson-title">Writing</div>
+                        <div class="lesson-desc">Improve your writing skills</div>
+                        <div class="lesson-progress">Start Learning →</div>
+                    </div>
+                    <div class="lesson-card" onclick="openLesson('speaking')">
+                        <div class="lesson-icon">🗣️</div>
+                        <div class="lesson-title">Speaking</div>
+                        <div class="lesson-desc">Practice speaking confidently</div>
+                        <div class="lesson-progress">Start Learning →</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('lessonContent').innerHTML = html;
+        }
+
+        // ============================================
+        // PRACTICE FUNCTIONS
+        // ============================================
+        function loadPractice() {
+            // Generate random practice questions based on user level
+            const practiceQuestions = generatePracticeQuestions();
+            let html = '<h3 style="margin-bottom: 20px;">💪 Daily Practice Challenge</h3>';
+            
+            practiceQuestions.forEach((q, index) => {
+                html += `<div class="practice-question">`;
+                html += `<p style="font-weight: 600; margin-bottom: 15px;">${index + 1}. ${q.question}</p>`;
+                html += '<div class="options">';
+                q.options.forEach((opt, i) => {
+                    html += `<div class="option" onclick="checkPracticeAnswer(${index}, ${i}, ${q.correct}, this)">${opt}</div>`;
+                });
+                html += '</div>';
+                html += `<div class="feedback-box" id="practice-feedback-${index}"></div>`;
+                html += '</div>';
+            });
+            
+            document.getElementById('practiceContent').innerHTML = html;
+        }
+
+        function generatePracticeQuestions() {
+            // Filter questions based on user level
+            const relevantQuestions = testQuestions.filter(q => {
+                if (appState.level === 'A1') return q.level === 'A1' || q.level === 'A2';
+                if (appState.level === 'A2') return q.level === 'A2' || q.level === 'B1';
+                if (appState.level === 'B1') return q.level === 'B1' || q.level === 'B2';
+                return true;
+            });
+            
+            // Return 5 random questions
+            const shuffled = relevantQuestions.sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, 5);
+        }
+
+        function checkPracticeAnswer(questionIndex, selectedIndex, correctIndex, element) {
+            const feedback = document.getElementById(`practice-feedback-${questionIndex}`);
+            const options = element.parentElement.querySelectorAll('.option');
+            
+            options.forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            if (selectedIndex === correctIndex) {
+                feedback.className = 'feedback-box correct show';
+                feedback.textContent = '✓ Correct! Great job!';
+                addXP(15);
+                appState.correctAnswers++;
+            } else {
+                feedback.className = 'feedback-box incorrect show';
+                feedback.textContent = '✗ Not quite. Keep practicing!';
+            }
+            appState.totalAnswers++;
+            saveAppState();
+        }
+
+        // ============================================
+        // PROFILE FUNCTIONS
+        // ============================================
+        function updateProfile() {
+            document.getElementById('totalStudyTime').textContent = appState.totalStudyTime;
+            document.getElementById('lessonsCompleted').textContent = appState.lessonsCompleted;
+            document.getElementById('bestStreak').textContent = Math.max(appState.streak, 0);
+            
+            const accuracy = appState.totalAnswers > 0 
+                ? Math.round((appState.correctAnswers / appState.totalAnswers) * 100)
+                : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            
+            renderAchievements();
+        }
+
+        function renderAchievements() {
+            const grid = document.getElementById('achievementsGrid');
+            let html = '';
+            
+            achievements.forEach(achievement => {
+                const unlocked = checkAchievement(achievement);
+                const classes = unlocked ? 'achievement unlocked' : 'achievement';
+                html += `<div class="${classes}">`;
+                html += `<div class="achievement-icon">${achievement.icon}</div>`;
+                html += `<div class="achievement-name">${achievement.name}</div>`;
+                html += '</div>';
+            });
+            
+            grid.innerHTML = html;
+        }
+
+        function checkAchievement(achievement) {
+            if (achievement.type === 'lessons') {
+                return appState.lessonsCompleted >= achievement.requirement;
+            } else if (achievement.type === 'streak') {
+                return appState.streak >= achievement.requirement;
+            } else if (achievement.type === 'xp') {
+                return appState.xp >= achievement.requirement;
+            }
+            return false;
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function addXP(amount) {
+            appState.xp += amount;
+            updateAllDisplays();
+            saveAppState();
+            
+            // Show XP notification
+            const notification = document.createElement('div');
+            notification.style.cssText = 'position: fixed; top: 100px; right: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 25px; border-radius: 30px; font-weight: 600; z-index: 1000; animation: fadeIn 0.3s ease-in;';
+            notification.textContent = `+${amount} XP`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 2000);
+        }
+
+        function addStudyTime(minutes) {
+            const today = new Date().toDateString();
+            
+            if (appState.lastStudyDate !== today) {
+                appState.dailyMinutes = 0;
+                
+                // Check if it's consecutive day
+                const yesterday = new Date(Date.now() - 86400000).toDateString();
+                if (appState.lastStudyDate === yesterday) {
+                    appState.streak++;
+                } else {
+                    appState.streak = 1;
+                }
+                
+                appState.lastStudyDate = today;
+            }
+            
+            appState.dailyMinutes += minutes;
+            appState.totalStudyTime += minutes;
+            appState.lessonsCompleted++;
+            
+            updateAllDisplays();
+            saveAppState();
+        }
+    </script>
+</body>
+</html>
